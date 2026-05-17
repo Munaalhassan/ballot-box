@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BallotBox - A secure, professional online voting system for schools and organizations. Create elections, register voters, and view real-time results.">
+    <meta name="keywords" content="online voting, school elections, ballot, secure voting, election system">
+    <title>BallotBox — Secure Online Voting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ═══════════════════════ LOADING SCREEN ═══════════════════════ -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <svg viewBox="0 0 64 64" width="80" height="80">
+                    <defs>
+                        <linearGradient id="loadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4F46E5"/>
+                            <stop offset="100%" style="stop-color:#14B8A6"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="12" y="24" width="40" height="28" rx="4" fill="none" stroke="url(#loadGrad)" stroke-width="3"/>
+                    <path d="M20 24 L32 12 L44 24" fill="none" stroke="url(#loadGrad)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M28 36 L32 40 L40 28" fill="none" stroke="url(#loadGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1 class="loading-title">BallotBox</h1>
+            <div class="loading-bar-track">
+                <div class="loading-bar-fill" id="loading-bar"></div>
+            </div>
+            <p class="loading-text">Initializing secure voting environment...</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ MAIN APP ═══════════════════════ -->
+    <div id="app" class="app hidden">
+        <!-- ─── Background Effects ─── -->
+        <div class="bg-effects">
+            <div class="bg-orb bg-orb-1"></div>
+            <div class="bg-orb bg-orb-2"></div>
+            <div class="bg-orb bg-orb-3"></div>
+            <div class="bg-grid"></div>
+        </div>
+
+        <!-- ═══════════════════════ NAVIGATION ═══════════════════════ -->
+        <nav id="main-nav" class="navbar">
+            <div class="nav-container">
+                <a href="#" class="nav-brand" id="nav-brand-link">
+                    <svg viewBox="0 0 64 64" width="36" height="36">
+                        <defs>
+                            <linearGradient id="navGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4F46E5"/>
+                                <stop offset="100%" style="stop-color:#14B8A6"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="12" y="24" width="40" height="28" rx="4" fill="none" stroke="url(#navGrad)" stroke-width="3"/>
+                        <path d="M20 24 L32 12 L44 24" fill="none" stroke="url(#navGrad)" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M28 36 L32 40 L40 28" fill="none" stroke="url(#navGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>BallotBox</span>
+                </a>
+                <div class="nav-links" id="nav-links">
+                    <!-- Populated by JS based on auth state -->
+                </div>
+                <div class="nav-user" id="nav-user-area">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </nav>
+
+        <!-- ═══════════════════════ PAGES ═══════════════════════ -->
+
+        <!-- ─── Landing Page ─── -->
+        <section id="page-landing" class="page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span>
+                        <span>Trusted by Schools Nationwide</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Secure Digital Voting<br>
+                        <span class="gradient-text">Made Simple</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        A professional-grade online voting platform designed for educational institutions. 
+                        Create elections, manage voters, and get real-time results — all in one secure system.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-lg" id="btn-voter-login">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                            Voter Login
+                        </button>
+                        <button class="btn btn-glass btn-lg" id="btn-admin-login">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Admin Portal
+                        </button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="stat-total-votes">0</span>
+                            <span class="stat-label">Votes Cast</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="stat-total-elections">0</span>
+                            <span class="stat-label">Elections</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="stat-total-voters">0</span>
+                            <span class="stat-label">Registered Voters</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="floating-card card-1">
+                        <div class="fc-icon fc-icon-shield">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div>
+                            <span class="fc-title">256-bit Encryption</span>
+                            <span class="fc-sub">Military-grade security</span>
+                        </div>
+                    </div>
+                    <div class="floating-card card-2">
+                        <div class="fc-icon fc-icon-check">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div>
+                            <span class="fc-title">One Vote Policy</span>
+                            <span class="fc-sub">Duplicate prevention</span>
+                        </div>
+                    </div>
+                    <div class="floating-card card-3">
+                        <div class="fc-icon fc-icon-chart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        </div>
+                        <div>
+                            <span class="fc-title">Live Results</span>
+                            <span class="fc-sub">Real-time updates</span>
+                        </div>
+                    </div>
+                    <div class="hero-illustration">
+                        <div class="ballot-anim">
+                            <div class="ballot-paper"></div>
+                            <div class="ballot-box-visual">
+                                <div class="ballot-slot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="features-section">
+                <h2 class="section-title">Why Schools Choose <span class="gradient-text">BallotBox</span></h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon-1">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <h3>Secure Authentication</h3>
+                        <p>SHA-256 password hashing ensures voter credentials are never stored in plain text. Each voter gets a unique ID.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon-2">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <h3>Admin Control Panel</h3>
+                        <p>Full administrative dashboard to create elections, register voter IDs, manage candidates, and monitor all activity.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon-3">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
+                        <h3>Real-Time Results</h3>
+                        <p>Watch results update instantly as votes are cast. Visual charts and percentages keep everyone informed.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon-4">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        </div>
+                        <h3>Works Everywhere</h3>
+                        <p>Fully responsive design works on desktops, tablets, and phones. No installation required — just open and vote.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Voter Login Page ─── -->
+        <section id="page-voter-login" class="page">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-icon voter-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <h2>Voter Login</h2>
+                        <p>Enter your registered Voter ID and password to access the ballot</p>
+                    </div>
+                    <form id="voter-login-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="voter-id-input">Voter ID</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                <input type="text" id="voter-id-input" placeholder="e.g. VTR-2026-001" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="voter-password-input">Password</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="voter-password-input" placeholder="Enter your password" required>
+                                <button type="button" class="toggle-password" data-target="voter-password-input">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="voter-login-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-primary btn-block" id="voter-login-btn">
+                            <span>Sign In & Vote</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="#" id="link-voter-register">Register with your Voter ID</a></p>
+                        <a href="#" class="back-link" id="link-back-from-voter-login">← Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Voter Registration Page ─── -->
+        <section id="page-voter-register" class="page">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-icon register-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        </div>
+                        <h2>Voter Registration</h2>
+                        <p>Use the Voter ID provided by your school administrator to create your account</p>
+                    </div>
+                    <form id="voter-register-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="reg-voter-id">Voter ID (Provided by Admin)</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                <input type="text" id="reg-voter-id" placeholder="e.g. VTR-2026-001" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-full-name">Full Name</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" id="reg-full-name" placeholder="Enter your full name" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Create Password</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="reg-password" placeholder="Minimum 6 characters" required minlength="6">
+                                <button type="button" class="toggle-password" data-target="reg-password">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                            <div class="password-strength" id="password-strength">
+                                <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                                <span class="strength-text" id="strength-text"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-confirm-password">Confirm Password</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="reg-confirm-password" placeholder="Re-enter your password" required>
+                            </div>
+                        </div>
+                        <div id="voter-register-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-primary btn-block" id="voter-register-btn">
+                            <span>Create Account</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Already registered? <a href="#" id="link-to-voter-login">Sign in here</a></p>
+                        <a href="#" class="back-link" id="link-back-from-voter-register">← Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Admin Login Page ─── -->
+        <section id="page-admin-login" class="page">
+            <div class="auth-container">
+                <div class="auth-card admin-auth-card">
+                    <div class="auth-header">
+                        <div class="auth-icon admin-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h2>Admin Portal</h2>
+                        <p>Authorized administrators only. Enter your credentials to manage the voting system.</p>
+                    </div>
+                    <form id="admin-login-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="admin-username">Admin Username</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" id="admin-username" placeholder="Admin username" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-password">Admin Password</label>
+                            <div class="input-wrapper">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="admin-password" placeholder="Enter admin password" required>
+                                <button type="button" class="toggle-password" data-target="admin-password">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="admin-login-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-admin btn-block" id="admin-login-btn">
+                            <span>Access Dashboard</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </button>
+                    </form>
+                    <div class="auth-footer">
+                        <div class="admin-credentials-hint">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            <span>Default: admin / admin123</span>
+                        </div>
+                        <a href="#" class="back-link" id="link-back-from-admin-login">← Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Voting Wizard Page ─── -->
+        <section id="page-voting" class="page">
+            <div class="voting-wizard-container">
+                <div class="wizard-header">
+                    <div class="wizard-progress">
+                        <div class="progress-bar-fill" id="voting-progress-bar"></div>
+                    </div>
+                    <div class="wizard-step-info">
+                        <h2 id="wizard-category-title">Category</h2>
+                        <p id="wizard-category-desc">Select your preferred candidate</p>
+                    </div>
+                </div>
+
+                <!-- Step 1: Candidate Selection -->
+                <div id="wizard-step-candidates" class="wizard-step active">
+                    <div class="candidates-grid" id="voting-candidates-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Confirmation Summary -->
+                <div id="wizard-step-review" class="wizard-step">
+                    <div class="review-header">
+                        <h2>Review Your Ballot</h2>
+                        <p>Please double-check your selections before submitting. You cannot change your vote after this.</p>
+                    </div>
+                    <div class="review-list" id="voting-review-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="wizard-actions">
+                    <button class="btn btn-glass" id="btn-wizard-prev">Previous</button>
+                    <button class="btn btn-primary" id="btn-wizard-next">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Results Page ─── -->
+        <section id="page-results" class="page">
+            <div class="results-container">
+                <div class="results-header">
+                    <h1>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Live Election Results
+                    </h1>
+                    <div class="results-meta">
+                        <span class="live-badge">
+                            <span class="live-dot"></span> LIVE
+                        </span>
+                        <span id="results-total-votes">0 total votes</span>
+                        <span id="results-last-updated">Last updated: --</span>
+                    </div>
+                </div>
+                <div class="results-grid" id="results-grid">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="results-chart-area">
+                    <h3>Vote Distribution</h3>
+                    <canvas id="results-chart" width="600" height="300"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Admin Dashboard ─── -->
+        <section id="page-admin" class="page">
+            <div class="admin-layout">
+                <aside class="admin-sidebar" id="admin-sidebar">
+                    <div class="sidebar-header">
+                        <svg viewBox="0 0 64 64" width="28" height="28">
+                            <defs>
+                                <linearGradient id="sideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#4F46E5"/>
+                                    <stop offset="100%" style="stop-color:#14B8A6"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="12" y="24" width="40" height="28" rx="4" fill="none" stroke="url(#sideGrad)" stroke-width="3"/>
+                            <path d="M20 24 L32 12 L44 24" fill="none" stroke="url(#sideGrad)" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <span>Admin Panel</span>
+                        <div class="system-status-pill">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Connected</span>
+                        </div>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <button class="sidebar-link active" data-tab="admin-overview">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                            <span>Dashboard</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-voters">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>Manage Voters</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-elections">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <span>Elections</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-candidates">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Candidates</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-category-order">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            <span>Categories</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-results">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Full Results</span>
+                        </button>
+                        <button class="sidebar-link" data-tab="admin-audit">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            <span>Audit Log</span>
+                        </button>
+                    </nav>
+                </aside>
+
+                <main class="admin-content">
+                    <!-- Admin Overview Tab -->
+                    <div class="admin-tab active" id="tab-admin-overview">
+                        <div class="admin-page-header">
+                            <h2>Dashboard Overview</h2>
+                            <p>Quick snapshot of your voting system</p>
+                        </div>
+                        <!-- Overview Stats -->
+                        <div class="overview-cards">
+                            <div class="overview-card oc-voters">
+                                <div class="oc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                                <div><span class="oc-value" id="ov-total-voters">0</span><span class="oc-label">Unique IDs</span></div>
+                            </div>
+                            <div class="overview-card oc-elections">
+                                <div class="oc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+                                <div><span class="oc-value" id="ov-total-elections">0</span><span class="oc-label">Elections</span></div>
+                            </div>
+                            <div class="overview-card oc-votes">
+                                <div class="oc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                <div><span class="oc-value" id="ov-total-votes">0</span><span class="oc-label">Votes Cast</span></div>
+                            </div>
+                            <div class="overview-card oc-candidates">
+                                <div class="oc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                                <div><span class="oc-value" id="ov-total-candidates">0</span><span class="oc-label">Candidates</span></div>
+                            </div>
+                        </div>
+
+                        <div class="admin-grid-two">
+                            <!-- Analytics Gauge -->
+                            <div class="analytics-panel">
+                                <h3>Voter Participation</h3>
+                                <div class="participation-container">
+                                    <canvas id="participation-gauge" width="240" height="140"></canvas>
+                                    <div class="participation-text">
+                                        <span id="participation-percent">0%</span>
+                                        <p>Global Rate</p>
+                                    </div>
+                                </div>
+                                <div id="participation-details" class="participation-details">
+                                    <!-- Dynamic details -->
+                                </div>
+                            </div>
+
+                            <!-- Activity -->
+                            <div class="overview-activity">
+                                <h3>Action Monitor</h3>
+                                <div class="activity-list" id="activity-list">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Voters Tab -->
+                    <div class="admin-tab" id="tab-admin-voters">
+                        <div class="admin-page-header">
+                            <h2>Manage Voter IDs</h2>
+                            <p>Create and manage voter identification numbers. Only registered IDs can be used to create voter accounts.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <div class="toolbar-group">
+                                <button class="btn btn-glass btn-sm" id="btn-import-voter-ids">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    Import Voter IDs
+                                </button>
+                                <input type="file" id="input-import-csv" accept=".csv" class="hidden">
+                                <button class="btn btn-glass btn-sm" id="btn-open-bulk-modal">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                    Bulk Generate
+                                </button>
+                            </div>
+                            <div class="toolbar-search">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="search-voters" placeholder="Search voter IDs...">
+                            </div>
+                        </div>
+
+                        <!-- Single Create Section -->
+                        <div class="creation-section">
+                            <div class="creation-card">
+                                <h3>Create Single Voter ID</h3>
+                                <form id="form-single-voter-id" class="inline-form">
+                                    <input type="text" id="single-voter-id-input" placeholder="e.g. STU-2026-001" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">Generate ID</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="data-table-wrapper">
+                            <table class="data-table" id="voters-table">
+                                <thead>
+                                    <tr>
+                                        <th>Voter ID</th>
+                                        <th>Name</th>
+                                        <th>Status</th>
+                                        <th>Registered</th>
+                                        <th>Has Voted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="voters-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                            <div class="table-empty" id="voters-empty">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                                <p>No voter IDs created yet</p>
+                                <span>Click "Create Voter ID" to get started</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Elections Tab -->
+                    <div class="admin-tab" id="tab-admin-elections">
+                        <div class="admin-page-header">
+                            <h2>Manage Elections</h2>
+                            <p>Create and configure elections. Set titles, descriptions, and manage the election lifecycle.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <button class="btn btn-primary" id="btn-create-election">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                Create Election
+                            </button>
+                        </div>
+                        <div class="elections-list" id="elections-list">
+                            <div class="table-empty" id="elections-empty">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <p>No elections created yet</p>
+                                <span>Click "Create Election" to set up your first election</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Candidates Tab -->
+                    <div class="admin-tab" id="tab-admin-candidates">
+                        <div class="admin-page-header">
+                            <h2>Manage Candidates</h2>
+                            <p>Add, edit, or remove candidates for your elections.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <div class="toolbar-group">
+                                <select id="candidate-election-select" class="form-select">
+                                    <option value="">Select Election</option>
+                                </select>
+                                <button class="btn btn-primary" id="btn-add-candidate">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    Add Candidate
+                                </button>
+                            </div>
+                        </div>
+                        <div class="candidates-list-admin" id="candidates-list-admin">
+                            <div class="table-empty" id="candidates-empty">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <p>No candidates added yet</p>
+                                <span>Select an election first, then add candidates</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Categories Order Tab -->
+                    <div class="admin-tab" id="tab-admin-category-order">
+                        <div class="admin-page-header">
+                            <h2>Category Order</h2>
+                            <p>Define the sequence in which categories appear to voters. Higher priority values appear later.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <select id="order-election-select" class="form-select">
+                                <option value="">Select Election</option>
+                            </select>
+                            <button class="btn btn-primary" id="btn-save-positions-order">Save Sequence</button>
+                        </div>
+                        <div class="order-list" id="order-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Admin Results Tab -->
+                    <div class="admin-tab" id="tab-admin-results">
+                        <div class="admin-page-header">
+                            <h2>Election Results</h2>
+                            <p>View detailed voting results and analytics for each election.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <select id="results-election-select" class="form-select">
+                                <option value="">Select Election</option>
+                            </select>
+                            <button class="btn btn-glass" id="btn-export-results">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Export CSV
+                            </button>
+                        </div>
+                        <div class="admin-results-display" id="admin-results-display">
+                            <div class="table-empty">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                                <p>Select an election to view results</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Audit Tab -->
+                    <div class="admin-tab" id="tab-admin-audit">
+                        <div class="admin-page-header">
+                            <h2>Audit Log</h2>
+                            <p>Complete record of all system activities for transparency and accountability.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <button class="btn btn-glass" id="btn-clear-audit">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                Clear Log
+                            </button>
+                        </div>
+                        <div class="audit-log" id="audit-log">
+                            <div class="table-empty" id="audit-empty">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <p>No audit entries</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button class="modal-close" id="modal-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ TOAST NOTIFICATIONS ═══════════════════════ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ═══════════════════════ VOTE CONFIRMATION OVERLAY ═══════════════════════ -->
+    <div class="vote-confirm-overlay hidden" id="vote-confirm-overlay">
+        <div class="vote-confirm-card">
+            <div class="vcc-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h2>Confirm Your Vote</h2>
+            <p>You are about to vote for:</p>
+            <div class="vcc-candidate" id="vcc-candidate-name">Candidate Name</div>
+            <p class="vcc-warning">⚠️ This action cannot be undone. You can only vote once.</p>
+            <div class="vcc-actions">
+                <button class="btn btn-glass" id="btn-cancel-vote">Cancel</button>
+                <button class="btn btn-primary" id="btn-confirm-vote">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Confirm Vote
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ SUCCESS ANIMATION ═══════════════════════ -->
+    <div class="vote-success-overlay hidden" id="vote-success-overlay">
+        <div class="success-content">
+            <div class="success-checkmark">
+                <svg viewBox="0 0 100 100">
+                    <circle class="success-circle" cx="50" cy="50" r="45" fill="none" stroke="#14B8A6" stroke-width="3"/>
+                    <polyline class="success-check" points="30,52 45,67 72,35" fill="none" stroke="#14B8A6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2>Vote Submitted Successfully!</h2>
+            <p>Your vote has been securely recorded.</p>
+            <div class="success-confetti" id="confetti-container"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+    <div id="modal-bulk-voters" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Bulk Create Voter IDs</h3>
+                <button class="btn-close-modal" id="btn-close-bulk-modal">&times;</button>
+            </div>
+            <form id="form-bulk-voters" class="modal-form">
+                <div class="form-group">
+                    <label for="bulk-prefix">ID Prefix</label>
+                    <input type="text" id="bulk-prefix" placeholder="e.g. VTR-2026" required>
+                </div>
+                <div class="form-group">
+                    <label for="bulk-count">Quantity to Generate</label>
+                    <input type="number" id="bulk-count" min="1" max="100" value="10" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-glass" id="btn-cancel-bulk">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate Batch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ CREATE ELECTION MODAL ═══════════════════════ -->
+    <div id="modal-create-election" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create New Election</h3>
+                <button class="btn-close-modal" id="btn-close-create-election">&times;</button>
+            </div>
+            <form id="form-create-election" class="modal-form">
+                <div class="form-group">
+                    <label>Election Title</label>
+                    <input type="text" id="election-title" placeholder="e.g. 2026 Student Council Election" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="election-desc" rows="3" placeholder="Briefly describe the purpose of this election..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-glass" id="btn-cancel-create-election">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Draft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ ADD CANDIDATE MODAL ═══════════════════════ -->
+    <div id="modal-add-candidate" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add New Candidate</h3>
+                <button class="btn-close-modal" id="btn-close-add-candidate">&times;</button>
+            </div>
+            <form id="form-add-candidate" class="modal-form">
+                <input type="hidden" id="candidate-election-id">
+                <div class="form-group">
+                    <label>Candidate Full Name</label>
+                    <input type="text" id="candidate-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Position / Category</label>
+                    <input type="text" id="candidate-position" placeholder="e.g. President" required>
+                </div>
+                <div class="form-group">
+                    <label>Brief Bio</label>
+                    <textarea id="candidate-bio" rows="2" placeholder="Experience and goals..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Photo URL (Optional)</label>
+                    <input type="url" id="candidate-photo" placeholder="https://example.com/photo.jpg">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-glass" id="btn-cancel-add-candidate">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Candidate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
